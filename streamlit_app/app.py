@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from html import escape
 
@@ -35,6 +36,20 @@ def audio_meta(path):
         "duration": f"{secs // 60:02d}:{secs % 60:02d}",
         "format": os.path.splitext(path)[1].lstrip(".").upper(),
     }
+
+
+@contextmanager
+def temp_audio():
+    # NFR6: the recording stays in memory for this session only. It is written to a
+    # temporary file just for one analysis step and deleted right after it.
+    fd, path = tempfile.mkstemp(suffix=st.session_state.audio_suffix)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(st.session_state.audio_bytes)
+        yield path
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
 
 
 st.set_page_config(page_title="نبرة", page_icon="🎙️", layout="centered")
@@ -213,7 +228,7 @@ def html(s):
 
 
 def init_state():
-    defaults = {"screen": "splash", "audio_path": None, "file_name": None,
+    defaults = {"screen": "splash", "audio_bytes": None, "audio_suffix": None, "file_name": None,
                 "result": None, "meta": None, "error": None, "explanation": None, "play_wave": None}
     for k, v in defaults.items():
         st.session_state.setdefault(k, v)
@@ -225,10 +240,7 @@ def go(screen):
 
 
 def reset():
-    path = st.session_state.audio_path
-    if path and os.path.exists(path):
-        os.remove(path)
-    for k in ("audio_path", "file_name", "result", "meta", "error", "explanation", "play_wave"):
+    for k in ("audio_bytes", "audio_suffix", "file_name", "result", "meta", "error", "explanation", "play_wave"):
         st.session_state[k] = None
     go("upload")
 
@@ -295,10 +307,8 @@ def upload_screen():
     html('<div class="formats">WAV &nbsp;•&nbsp; MP3</div>')
 
     if st.button("ابدأ التحليل   ›", type="primary", disabled=uploaded is None, width="stretch"):
-        suffix = os.path.splitext(uploaded.name)[1]
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-            tmp.write(uploaded.getbuffer())
-        st.session_state.audio_path = tmp.name
+        st.session_state.audio_bytes = uploaded.getvalue()
+        st.session_state.audio_suffix = os.path.splitext(uploaded.name)[1]
         st.session_state.file_name = uploaded.name
         go("analyzing")
 
@@ -333,15 +343,15 @@ def analyzing_screen():
     box = st.empty()
     html(f'<div class="privacy">{ICON_LOCK}<span>لا يُحفظ التسجيل دون إذنك</span></div>')
 
-    path = st.session_state.audio_path
     error = None
     try:
-        render_steps(box, 0)
-        st.session_state.meta = audio_meta(path)
+        with temp_audio() as path:
+            render_steps(box, 0)
+            st.session_state.meta = audio_meta(path)
 
-        render_steps(box, 1)
-        time.sleep(0.3)
-        raw = predict(path)
+            render_steps(box, 1)
+            time.sleep(0.3)
+            raw = predict(path)
         render_steps(box, 2)
         st.session_state.result = check_result(raw)
         render_steps(box, 3)
@@ -416,15 +426,15 @@ def explaining_screen():
     html('<div class="bar" style="margin-top:1.6rem"><span style="width:100%;animation: load 1.6s ease-in-out infinite"></span></div>')
     html(f'<div class="privacy">{ICON_LOCK}<span>لا يُحفظ التسجيل دون إذنك</span></div>')
 
-    path = st.session_state.audio_path
     error = None
     try:
-        e = explain(path)
-        fig = e.pop("figure", None)
-        if fig is not None:
-            plt.close(fig)
-        st.session_state.explanation = e
-        st.session_state.play_wave = (clean_wave(load_wave(path)), SR)
+        with temp_audio() as path:
+            e = explain(path)
+            fig = e.pop("figure", None)
+            if fig is not None:
+                plt.close(fig)
+            st.session_state.explanation = e
+            st.session_state.play_wave = (clean_wave(load_wave(path)), SR)
     except Exception as ex:
         error = f"تعذّر تجهيز التفسير: {ex}"
     if error:

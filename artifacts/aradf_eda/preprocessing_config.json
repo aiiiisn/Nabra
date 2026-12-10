@@ -7,6 +7,7 @@
     "0": "spoof (fake)"
   },
   "score_direction": "higher score = more bona fide",
+  "note": "augment_p is used only by the part A pipeline check; all training runs (parts B and C) use no augmentation (augmentation=None in each run's config.json)",
   "clean_splits": [
     "train",
     "dev"

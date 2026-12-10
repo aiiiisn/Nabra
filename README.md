@@ -27,7 +27,7 @@ Graduation project on **ArA-DF 2026, Track 1** (`ArabicSpeech/ArA-DF-2026`, revi
 
 Training parts are skipped by default and their saved results are shown. EERs and CIs are computed from the saved scores.
 
-Environment: `requirements.txt` (Python 3.13, torch 2.14.1 + CUDA 12.6, transformers 5.18.0).
+Environment: `requirements.txt` (Python 3.13, torch 2.14.1 + CUDA 13.0, transformers 5.18.0).
 
 ## Main results (T1 dev-test, whole clip, EER %)
 
