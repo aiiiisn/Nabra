@@ -8,3 +8,5 @@
   FRR and FAR by clip duration.
 - `duration_shortcut_check.csv`
   EER when clip duration alone is used as the score (about 50% = duration does not reveal the label).
+- `confusion_matrix.png`
+  Confusion matrix at the dev-test threshold (Fig. 10 of the report).

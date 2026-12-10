@@ -6,6 +6,8 @@ Results and figures used in the Phase I report that are not produced by `nabra_f
 
 Selected model: XLS-R 300M + WPT, evaluated without retraining.
 
+Code: cells E7-E9 of `nabra_full_pipeline.ipynb` (switch `RUN_SHORT = True`, L4 GPU).
+
 - `duration_experiment.csv`, `duration_experiment.png`: a balanced sample of 400 final-test clips (`long_sample_ids.csv`) cropped to 1, 2, 3, 4 and 4.04 s, with repeat-padding and zero-padding.
 - `padding_experiment.csv`, `padding_experiment.png`: a balanced sample of 400 naturally short final-test clips (`short_sample_ids.csv`), repeat-padding vs zero-padding.
 
@@ -24,6 +26,8 @@ Selected model: XLS-R 300M + WPT, evaluated without retraining.
 | `narrowband_spectrum_with_test` | Fig. 6: long-term average spectra |
 | `duration_all_splits.png` | Fig. 7: duration distribution across all splits |
 | `confusion_matrix.png` | Fig. 10: confusion matrix of XLS-R WPT on the final test |
+
+The confusion matrix is also produced by cell E2 of `nabra_full_pipeline.ipynb`.
 
 ## dialect_comparison/ (report Tables IX and X, Section 7.2)
 
