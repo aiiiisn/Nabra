@@ -7,6 +7,10 @@ Graduation project on **ArA-DF 2026, Track 1** (`ArabicSpeech/ArA-DF-2026`, revi
 - Threshold 10.4609375: the EER threshold on Track 1 dev-test, fixed before the final test.
 - Final test (144,210 clips): **EER 5.93%**, AUC 98.59. At the threshold: accuracy 94.15%, FRR 6.08%, FAR 5.77%.
 
+
+## Framework
+![Nabra framework](nabra_framework_v6.png)
+
 ## Notebook
 
 `nabra_full_pipeline.ipynb` holds the whole project, in order:
